@@ -1,3 +1,4 @@
+#if os(iOS)
 import UIKit
 import WebKit
 
@@ -122,6 +123,12 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKScriptM
 		webView.allowsBackForwardNavigationGestures = true
 		webView.navigationDelegate = self
 		webView.scrollView.alwaysBounceVertical = true
+		if ProcessInfo.processInfo.isiOSAppOnMac {
+			webView.scrollView.contentInsetAdjustmentBehavior = .never
+		}
+		#if DEBUG
+		webView.isInspectable = true
+		#endif
 		webView.scrollView.refreshControl = refreshControl
 		refreshControl.addTarget(self, action: #selector(refresh), for: .valueChanged)
 		bottomBar.backgroundColor = view.backgroundColor
@@ -130,10 +137,10 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKScriptM
 		webView.translatesAutoresizingMaskIntoConstraints = false
 		view.addSubview(webView)
 		NSLayoutConstraint.activate([
-			webView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+			webView.topAnchor.constraint(equalTo: ProcessInfo.processInfo.isiOSAppOnMac ? view.topAnchor : view.safeAreaLayoutGuide.topAnchor),
 			webView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
 			webView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
-			webView.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor),
+			webView.bottomAnchor.constraint(equalTo: ProcessInfo.processInfo.isiOSAppOnMac ? view.bottomAnchor : view.keyboardLayoutGuide.topAnchor),
 			bottomBar.topAnchor.constraint(equalTo: webView.bottomAnchor),
 			bottomBar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
 			bottomBar.trailingAnchor.constraint(equalTo: view.trailingAnchor),
@@ -226,3 +233,4 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKScriptM
 		return origin.protocol.lowercased() == "https" && origin.host.lowercased() == host
 	}
 }
+#endif

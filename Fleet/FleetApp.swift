@@ -17,9 +17,27 @@ struct FleetApp: App {
 					link = IncomingLink(url: url)
 				}
 		}
+		#if os(macOS)
+		.defaultSize(width: 1440, height: 900)
+		#endif
 	}
 }
 
+#if os(macOS)
+struct FleetView: NSViewControllerRepresentable {
+	let link: IncomingLink?
+
+	func makeNSViewController(context: Context) -> MacWebViewController {
+		return MacWebViewController()
+	}
+
+	func updateNSViewController(_ controller: MacWebViewController, context: Context) {
+		if let link {
+			controller.open(link)
+		}
+	}
+}
+#else
 struct FleetView: UIViewControllerRepresentable {
 	let link: IncomingLink?
 
@@ -33,3 +51,4 @@ struct FleetView: UIViewControllerRepresentable {
 		}
 	}
 }
+#endif
